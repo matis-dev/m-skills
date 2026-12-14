@@ -54,7 +54,7 @@ Every skill tells Claude to keep these actions for you:
 
 **What the plugin writes:** `.claude/PROJECT-PROFILE.md`, only when you say yes to writing it.
 
-**What the skills fetch:** two skills have Claude request a web page, and only one you point them at. `search-optimization-architect` fetches the pages it audits, the way a crawler sees them; `deployment-architect` checks your deployed app's health endpoint after you report that a deploy landed. Both are read-only requests that send none of your code or project data.
+**What the skills fetch:** two skills have Claude request web pages. `search-optimization-architect` fetches the pages you ask it to audit, the way a crawler sees them; `deployment-architect` checks your deployed app's health endpoint after you report that a deploy landed. Those requests are read-only and send none of your code or project data. If you agree to measure AI visibility through Claude Code, `search-optimization-architect` also runs your prompt set in separate `claude -p` sessions, which search the web and open whatever pages they pick. Those sessions send your prompts and use your Claude quota.
 
 **What they never change: your settings.** When real `.env` files sit on disk and the Bash sandbox is off, Claude offers a deny rule and a sandbox block once, and merges nothing unless you agree.
 
