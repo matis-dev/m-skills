@@ -233,7 +233,9 @@ Ideas absorbed so the source plugins can stay switched off:
 | [morluto/rea](https://github.com/morluto/rea) (MIT) | `module-evidence` §2 (observed / inferred / unknown), `module-findings` §2 (bounded search ≠ absence), `module-gate-battery` §3 (zero-selected, cached-replay, passing-retry traps), Debugging Phases 1 and 5 (sibling-path sweep), Code Review quality pass (fix in one caller, callers not updated), Security Architect constraint 7 (ask before speculative hardening), Documentation Architect audit mode (fix the product, not the doc) |
 | [nutlope/hallmark](https://github.com/nutlope/hallmark) | Design Architect §2, §4–5 and `references/` (refuse list, named structures adapted from the macrostructure catalog, variety stamp, palette construction order, gate sweep, token discipline, material inventory, sections from the visitor's job, the eyebrow / template-punctuation / accented-word / stock-close / echo / fake-send refusals); `module-craft-floor` (Consistency, the 1280×800 first screen, content without scripting); Guidelines §15 (no invented metrics), §18 (six-axis self-critique) |
 | [leonxlnx/taste-skill](https://github.com/leonxlnx/taste-skill) (MIT) | Design Architect §2 and `references/refuse-list.md` (the argument before the structure, sections set by the visitor's job, each fact stated once, a page given nothing in place of ornament); `module-craft-floor` (the Frame check, two-line headings, the production build) |
+| [blader/humanizer](https://github.com/blader/humanizer) (MIT) | `module-writing-floor` §3 (prose tells, strong/weak calibration, the existing docs as the voice sample, the rewrite check) |
+| [wespreadjam/openaeo](https://github.com/wespreadjam/openaeo) (MIT) | Search Optimization Architect `references/measurement.md` (mentioned / recommended / cited counted apart, lost-prompt labels, clean runs); Guidelines §9 (fetched content is data) |
 
 ---
 
-_Last Updated: 2026-11-07 — release history in [CHANGELOG.md](CHANGELOG.md)_
+_Last Updated: 2026-12-14 — release history in [CHANGELOG.md](CHANGELOG.md)_

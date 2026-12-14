@@ -96,7 +96,7 @@ Everything below §2 is a reference file — read the one this run needs, not al
 | `${CLAUDE_SKILL_DIR}/references/technical-readiness.md` | `technical`, `audit`, or any "why aren't we cited" diagnosis. Rendering, crawl policy, sitemaps, schema, `llms.txt`, share previews — verified against fetched bytes. |
 | `${CLAUDE_SKILL_DIR}/references/retrieval-content.md` | `brief`, or restructuring a page. The island test, the atomic answer, chunk discipline, comparison formats. |
 | `${CLAUDE_SKILL_DIR}/references/entity-authority.md` | `entity`, or prioritising a content plan. Fan-out mapping, off-site presence, original data, E-E-A-T as evidence. |
-| `${CLAUDE_SKILL_DIR}/references/measurement.md` | `measure`, or before any number reaches a dashboard. Prompt sets, run counts, the four metrics, instrumentation. |
+| `${CLAUDE_SKILL_DIR}/references/measurement.md` | `measure`, or before any number reaches a dashboard. Prompt sets, clean runs, the six metrics, lost-prompt labels, instrumentation. |
 | `${CLAUDE_SKILL_DIR}/references/evidence-base.md` | **Before repeating any figure from this skill.** Dated, per `module-evidence` §4. |
 
 A Tier-1 failure stops the run: if the content is not in the fetched bytes, nothing in the other files matters for that page yet.

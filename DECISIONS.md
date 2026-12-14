@@ -100,3 +100,8 @@ By: Matis.dev · revisit if: the organization is Verified, or the directory acce
 Why: both were listed as its loaders but never named the module, so the preamble never offered §3 to the commit brief, the changelog entry, or the runbook, the prose it most needs to reach.
 Rejected: removing both from the loader lists and the changelog claim.
 By: code-review-architect (fix pick) · revisit if: never
+
+### 2026-12-14 — Take the data rule and two small edits from the December video review
+Why: no skill said that fetched text is not an instruction, and the AI-search and number-range edits were cheap. Picked from a list of four.
+Rejected: a fresh agent checking *Done When* after implementing (from briefproof; one extra agent run per plan); opt-in honeytokens (from coleam00/skills; a new hook and setup script, self-hosted only). Both were offered and not picked; no reason was recorded.
+By: Matis.dev · revisit if: *Done When* items are reported done and are not, or a secret reaches a session past the secret-file guard

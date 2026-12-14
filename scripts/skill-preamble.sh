@@ -190,7 +190,8 @@ A role showing \`n-a\` has no gate in this project — say so and move on (Guide
 
 §9 and §10 below are enforced by the plugin's PreToolUse hook. A git mutation or a
 snapshot-update command will be **denied by the runtime**, not merely discouraged.
-They are restated here so you know why before you reach for one.
+They are restated here so you know why before you reach for one. The one exception is
+the fetched-content rule that closes §9: no hook checks it, so it holds only if you do.
 
 $(m_skills_section "$GUIDELINES" 9)
 $(m_skills_section "$GUIDELINES" 10)

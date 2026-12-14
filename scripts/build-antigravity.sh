@@ -244,7 +244,7 @@ ${GATED}— in Antigravity App and IDE these also appear without the prefix (\`/
 
 ## Guards
 
-Where agy runs the m-skills hooks, a hook denies each of these. Where it runs none, nothing checks them: they hold only because you follow them.
+Where agy runs the m-skills hooks, a hook denies each of these except the fetched-content rule, which no hook checks. Where it runs none, nothing checks any of them: they hold only because you follow them.
 
 $(m_skills_section "$GUIDELINES" 9 | tr -d '\r')
 
