@@ -78,7 +78,7 @@ The sentence-level defaults a model reaches for when it writes for no reader in 
 - Three items for rhythm → three only when there are three ideas.
 - A bold label and colon on every list item, the label restating its sentence → prose, or a plain list.
 - A heading restated in the first sentence under it → cut the sentence.
-- A dash joining every other clause → comma, colon, period, or parentheses. Outbound posts carry none; elsewhere match the rate in the project's existing docs.
+- A dash joining every other clause → comma, colon, period, or parentheses. Outbound posts carry none; elsewhere match the rate in the project's existing docs. Both limits are about dashes that join clauses: number ranges (20–25), commands, and names keep theirs.
 
 **Writing about the document — strong outside change docs.** "Was added to replace", "the table below compares", "compiled from" → describe the subject. History belongs in changelogs, release notes, and migration guides only.
 
