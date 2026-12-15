@@ -1,13 +1,11 @@
 # Project Profile
 
-> Copy to `.claude/PROJECT-PROFILE.md`. **Do not try to fill this in all at once.**
-> It grows as the project does — each section is filled by the skill that needs it, the first time
-> it needs it. A half-filled profile is the normal, healthy state.
-> Keep it short. This is a lookup table, not documentation.
+> Copy to `.claude/PROJECT-PROFILE.md`. **Don't fill it all at once:** each section is filled by the
+> skill that needs it, the first time it does. Half-filled is normal. A lookup table, not documentation.
 
 ## How this file gets filled
 
-Every row carries one of five states. **Never leave a row blank and never guess a value** — pick a state.
+Every row carries one of five states. **Never leave a row blank or guess a value.**
 
 | State | Meaning | Who resolves it |
 |---|---|---|
@@ -17,7 +15,7 @@ Every row carries one of five states. **Never leave a row blank and never guess 
 | `pending: <when>` | Not knowable yet — e.g. `pending: first deploy` | the owning skill, when that moment arrives |
 | `assumed: <value>` | A working guess, not verified | must be confirmed before anything irreversible depends on it |
 
-**Section ownership** — a skill fills its own section on first use and leaves the others alone:
+**Section ownership** — a skill fills its own section on first use and leaves the others alone. Each owner reads the repo before asking (Guidelines §5.3):
 
 | Section | Owner | Filled when |
 |---|---|---|
@@ -36,15 +34,11 @@ Every row carries one of five states. **Never leave a row blank and never guess 
 
 **Existing projects:** `/m-skills:onboard` fills every row the repo answers, in every section, in one run. The owners above still fill whatever it leaves `TODO` or `pending`.
 
-**Greenfield projects:** a project that doesn't exist yet has nothing to detect. Its rows are `pending`, and
-they get **decided** rather than discovered — the first skill to need a decision proposes one, and records
-it here once the user agrees. Never write `assumed:` values into a greenfield profile silently.
+**Greenfield projects:** rows start `pending` and get **decided**, not discovered — the first skill to need one proposes it and records it once the user agrees. Never write `assumed:` values silently.
 
 ---
 
 ## Identity
-
-*Owner: SessionStart bootstrap · mostly auto-detected on first session.*
 
 - **Project:** `<name>` — one line on what it is.
 - **Stack:** `<language / framework / runtime>`
@@ -53,7 +47,7 @@ it here once the user agrees. Never write `assumed:` values into a greenfield pr
 
 ## Packages *(monorepos only — delete this section for a single-package repo)*
 
-*Owner: whichever skill first works inside a package. Resolve the package from the paths you are touching, read its rows first, then fall back to the shared rows below. Package rows win on conflict; a change spanning packages takes the **union** of their constraints.*
+*Package rows win over the shared rows below; a change spanning packages takes the **union** of their constraints (Guidelines §5).*
 
 | Package | Path | Stack | Gates that differ | Deploy target | UI? |
 |---|---|---|---|---|---|
@@ -64,12 +58,9 @@ Everything below is **repo-wide** unless a package overrides it.
 
 ## Commands (role → the command this project actually uses)
 
-*Owner: SessionStart bootstrap · auto-detected. A role with no command is `n-a`, never invented.*
-
 > **This table is the gate authority.** Every skill reads these rows first and treats them as the authority
-> (Guidelines §5 step 1), so keep the shape: one row per role, the role in the first cell, the command in
-> the second. A cell left blank, set to `n-a`, or still holding a `<placeholder>` falls through to
-> auto-detection rather than becoming an invented command — so a half-filled table is safe.
+> (Guidelines §5 step 1): one row per role, role in the first cell, command in the second. A blank,
+> `n-a`, or `<placeholder>` cell falls through to auto-detection, never to an invented command.
 
 | Role | Command | Notes |
 |---|---|---|
@@ -85,14 +76,12 @@ Everything below is **repo-wide** unless a package overrides it.
 | `<run>` | | dev server / app entry point + the URL it serves |
 
 **Gate order:** `<lint> → <typecheck> → <test> → <build> → <e2e> → <visual> → <a11y> → <audit>`
-Adjust if this project's order differs. Cheap-and-fast first; the slow gate that catches the most goes before the slowest.
+Cheap-and-fast first; adjust if this project's order differs.
 
 **Golden / snapshot update command (USER-ONLY — never run by a skill):** `<command>`
 **Report location for failed visual diffs:** `<path>`
 
 ## Conventions
-
-*Owner: `implementing-architect` / `testing-architect` · filled the first time code or tests are written here. On a greenfield project these are decisions, not observations.*
 
 - **Design system / UI vocabulary:** `<component library, token set, CSS convention>` — survey before proposing custom UI.
 - **Styling:** `<utility-CSS | CSS modules | styled-components | …>`; custom CSS allowed when: `<condition>`
@@ -103,8 +92,6 @@ Adjust if this project's order differs. Cheap-and-fast first; the slow gate that
 - **Coverage bar:** `<e.g. 100% branch on new code>`
 
 ## Design
-
-*Owner: `design-architect` · filled at the first UI work. If the project has no interface yet, these are **established** — decided once and then treated as committed — rather than detected.*
 
 - **Does this project have a UI?** `<yes | no — n-a the rest | not yet: pending first screen>`
 - **Direction brief:** `<the /* direction … */ block from design-architect §2, verbatim | none yet — establish on first screen>`
@@ -120,7 +107,7 @@ Adjust if this project's order differs. Cheap-and-fast first; the slow gate that
 
 ## Security
 
-*Owner: `security-architect` · filled at the first work touching untrusted input, authorization, or secrets. **Read the repo before asking** (Guidelines §5.3) — the auth model is in the middleware or guard layer, the authorization seam is wherever data access happens, the secret contract is in the env example, the audit gate is in CI. Ask only what the code cannot say: who may reach production data, and which risks were accepted on purpose.*
+*Ask only what code cannot say: who may reach production data, and which risks were accepted on purpose.*
 
 - **Auth model:** `<session cookie | JWT | OIDC provider | API keys | none yet>`
 - **Authorization enforced at:** `<route guard | data-access layer | both>` — if the answer is "the UI", that is the finding.
@@ -133,7 +120,7 @@ Adjust if this project's order differs. Cheap-and-fast first; the slow gate that
 
 ## Accessibility
 
-*Owner: `accessibility-architect` · filled at the first interactive surface or the first `<a11y>` gate run. Read the a11y test setup and the token files first; ask only for the conformance target, the legal driver, and what anyone has actually tested with.*
+*Ask only for the conformance target, the legal driver, and what anyone has actually tested with.*
 
 - **Conformance target:** `<WCAG 2.2 AA (default) | 2.1 AA | A | AAA on: …>`
 - **Legal or contractual driver:** `<named regulation | customer requirement | none stated>` — changes how a claim may be worded, not what gets built.
@@ -144,8 +131,6 @@ Adjust if this project's order differs. Cheap-and-fast first; the slow gate that
 - **Known exemptions:** `<component — why it cannot be fixed — accepted by <who>>` — third-party and unfixable only, never convenience.
 
 ## Search Visibility
-
-*Owner: `search-optimization-architect` · filled at the first GEO / AI-search work. Read the live site and the framework config before asking — rendering mode is in `view-source`, the crawl policy is in the deployed `robots.txt`.*
 
 - **Is this project a public web property?** `<yes | no — n-a the rest>`
 - **Production origin:** `<https://…>` — the URL findings are verified against.
@@ -163,8 +148,6 @@ Adjust if this project's order differs. Cheap-and-fast first; the slow gate that
 
 ## Distribution
 
-*Owner: `marketing-architect` · filled the first time the project needs to be found by people. Read the project before asking — the audience is in the README's opening lines and the issue tracker, the current surfaces are in the repo links and package metadata, prior announcements are in the changelog.*
-
 - **Who this is for, specifically:** `<the person and the situation they are in>` — not a demographic.
 - **What they do instead today:** `<the manual process, the competitor, or nothing>`
 - **Positioning sentence:** `<one line a stranger could repeat back>`
@@ -181,7 +164,7 @@ Adjust if this project's order differs. Cheap-and-fast first; the slow gate that
 
 ## Documentation Targets
 
-*Owner: `rolling-history` · filled at the first changelog entry. A doc that doesn't exist is omitted, not invented. Kickoff and onboard may set the Changelog, Decisions, and README rows; otherwise the Decisions row is set by the first run with a user decision to log — a path, or `n-a — declined`.*
+*A doc that doesn't exist is omitted, not invented. Kickoff and onboard may set the Changelog, Decisions, and README rows; otherwise the Decisions row is set by the first run with a user decision to log — a path, or `n-a — declined`.*
 
 | File | Path | Updated when |
 |---|---|---|
@@ -197,8 +180,6 @@ Anything not listed does not exist in this project — don't propose edits to it
 
 ## Documentation Standards
 
-*Owner: `documentation-architect` · filled the first time a doc is written or audited. Read the existing docs before asking: the markup flavour, voice, and docstring style are already on disk.*
-
 - **Markup flavour:** `<CommonMark | GFM | reStructuredText | AsciiDoc | MDX>`
 - **Docs site / generator:** `<none — docs live in the repo | the generator + its build command | pending: first docs site>`
 - **Docs build / link check command:** `<command>` — `n-a` if none. Never invented (Guidelines §5 step 3, §15).
@@ -212,8 +193,6 @@ Anything not listed does not exist in this project — don't propose edits to it
 
 ## Product Definition
 
-*Owner: `product-architect` · filled the first time work is specified or sliced. Read the repo first: the tracker is in the issue templates and PR links, the priority vocabulary and AC format are in the last few tickets, and the slice ceiling is visible in the size of merged PRs.*
-
 - **Where specs live:** `<docs/product/ | the tracker | n-a — this project doesn't write them>`
 - **Tracker:** `<GitHub Issues | Jira | Linear | none — slices are handed over in chat>`
 - **Priority vocabulary:** `<P0/P1/P2 | Must/Should/Could/Won't | none>`
@@ -224,7 +203,7 @@ Anything not listed does not exist in this project — don't propose edits to it
 
 ## Commit Convention
 
-*Owner: `rolling-history` · read from the repo's own config, or inferred from `git log`. `pending: first commit` on an empty repo.*
+*Read from the repo's config or `git log`; `pending: first commit` on an empty repo.*
 
 - **Enforced by:** `<commitlint config path | none>`
 - **Types allowed:** `<feat, fix, docs, style, refactor, perf, test, chore, ci>`
@@ -233,7 +212,7 @@ Anything not listed does not exist in this project — don't propose edits to it
 
 ## Deployment
 
-*Owner: `deployment-architect`, except the **Versioning scheme** row, which `rolling-history` shares and writes at the first version bump · **do not fill this at install time.** Most projects cannot answer it until the first real deploy is on the table. `pending: first deploy` is the correct value until then.*
+*The **Versioning scheme** row is shared with `rolling-history`, which writes it at the first version bump. **Don't fill this at install time:** `pending: first deploy` is correct until a real deploy is on the table.*
 
 - **Hosting model:** `<static/CDN | serverless | long-running server | container/orchestrator | package registry | app store>`
 - **Environments, in promotion order:** `<local → preview → staging → production>`
@@ -255,10 +234,10 @@ Anything not listed does not exist in this project — don't propose edits to it
 
 ## Guardrails Specific to This Project
 
-*Owner: any skill · grows over time. Empty on day one is correct. `debugging-architect` writes here whenever a gate should have caught something and didn't; `maintenance-architect` records deliberate non-upgrades.*
+*Empty on day one. `debugging-architect` adds what a gate should have caught; `maintenance-architect` records deliberate non-upgrades.*
 
 - **Do not touch:** `<generated dirs, vendored code, migrations, lockfiles, …>`
-- **Deliberately held dependencies** (owner: `maintenance-architect` — decided once, not re-litigated):
+- **Deliberately held dependencies** (decided once, not re-litigated):
   - `<package>` held at `<version>` because `<reason>`; revisit when `<condition>`
 - **Known blind spots** (things a green pipeline does *not* prove):
   - `<e.g. typecheck doesn't cover template bindings — only the build does>`
@@ -272,4 +251,4 @@ When a shared field / public API / external origin changes, the mirror sites the
 - `<category>` → `<paths>`
 - `<category>` → `<paths>`
 
-_(Leave empty on day one. Add a line each time a change lands somewhere the gates didn't catch — this section is the highest-value part of the file after a month.)_
+_(Empty on day one. Add a line each time a change lands somewhere the gates didn't catch.)_
