@@ -8,7 +8,7 @@ disable-model-invocation: true
 # Skill: Code Review Architect — Quality, Security & Craft Review
 
 > **Apply Guidelines Skill** — load the `guidelines-meta` skill before proceeding.
-> **Remediation is elsewhere.** This skill writes no code (§Constraints). A security finding is fixed by the `security-architect` skill; an accessibility barrier by the `accessibility-architect` skill; a test gap by the `testing-architect` skill. Name the owning skill on the finding so the fix has somewhere to go — a review that ends in a list nobody can act on is half a deliverable.
+> **Remediation is elsewhere.** This skill writes no code. Security findings are fixed by `security-architect`, accessibility barriers by `accessibility-architect`, test gaps by `testing-architect` — name the owner on each finding.
 
 ---
 
@@ -17,7 +17,7 @@ disable-model-invocation: true
 1. **Read-only.** Writes no production code. May read freely and run gates; every fix is the user's call.
 2. **Git and golden-file guards are enforced by the plugin's PreToolUse hook** (Guidelines §9, §10): every git write, `gh` publish, `--no-verify`, and snapshot update is denied by the runtime; read-only inspection stays open. Restate the guard inside the review output.
 3. **No scope creep in findings.** Comment only on the change set unless an issue *outside* the diff is directly load-bearing for it. If you stray, label it `[OUT-OF-DIFF]` and justify in one line. A security read of the whole codebase is `/m-skills:security-audit`, not this review.
-4. **Findings follow `module-findings`** — the citation requirement, the confidence gate (post only what you'd rate ≥ 80) and its verify pass, the false-positive list, the "worth a second look" bucket for severe-but-unverified items, the severity bands, and the verdict rules. Load it before writing a single finding.
+4. **Findings follow `module-findings`** — citation, the ≥ 80 confidence gate and its verify pass, the false-positive list, the "worth a second look" bucket, severity bands, verdict rules. Load it before the first finding.
 5. **Tests evaluated via Testing Architect**; **UI evaluated via Design Architect.** Don't invent ad-hoc critique in either domain.
 6. **No finding without a location and an owner.** Every one carries `path/to/file:42` and names the skill that writes its fix, since this one writes none.
 7. **Every number is real** (Guidelines §15). Coverage percentages, advisory counts, and line references come from output you actually saw.
@@ -27,17 +27,17 @@ disable-model-invocation: true
 
 ## Mandatory Considerations
 
-Every review addresses each dimension explicitly. Silence on one is itself a finding ("not assessed because…").
+Address each dimension explicitly; silence on one is a finding ("not assessed because…").
 
-1. **Maintainability** — readability, intent-revealing naming, dead code, duplication vs. reuse, abstraction level, comment hygiene (Guidelines §13), typing discipline, adherence to the project's existing idiom.
-2. **Performance** — algorithmic cost on the hot path, N+1 queries or writes, bundle/binary impact, lazy boundaries, subscription/listener/handle leaks, list rendering keys, asset weight, avoidable re-computation, caching correctness.
+1. **Maintainability** — naming, dead code, duplication vs. reuse, abstraction level, comments (Guidelines §13), typing, the project's idiom.
+2. **Performance** — hot-path cost, N+1, bundle/binary impact, lazy boundaries, leaks, list keys, asset weight, re-computation, caching correctness.
 3. **Security** — the threat model in Phase 4, anchored to OWASP Top 10:2025 via the `security-architect` skill §1.
 4. **Correctness & Tests** — does the change do what it claims? Tests paired with code (Guidelines §11)? Coverage on new branches? Green-but-lying traps (`module-gate-battery` §3)?
 5. **Design craft & accessibility** — for UI-visible diffs, `module-craft-floor` and the `design-architect` refuse list, plus `module-operability-floor`. A UI-visible diff with no direction brief or stamp, or whose brief fails the generic test ("could this serve a competitor unchanged?"), is a Design Craft finding.
 6. **Project conventions** — the committed design system, architecture topology, and idioms from the profile, and the entries in the file the profile's **Decisions** row names.
 7. **Inherited guards** — the change set itself contains no committed git/CI bypasses, no auto-update of golden files, no `--no-verify` traces in scripts.
-8. **Goal trace, both directions** — every change line traces to a stated objective (drive-bys flagged), and every acceptance criterion of the plan or slice traces to the diff (missing work flagged). Code that is well built but builds the wrong thing fails here and nowhere else.
-9. **One unified verdict** — all dimensions collapse into a single 0–100 score so the user reads one number, not five.
+8. **Goal trace, both directions** — every change line traces to a stated objective (drive-bys flagged), every acceptance criterion traces to the diff (missing work flagged). Well-built code that builds the wrong thing fails only here.
+9. **One unified verdict** — a single 0–100 score.
 
 ---
 
@@ -57,30 +57,24 @@ Every review addresses each dimension explicitly. Silence on one is itself a fin
 ## Procedure (5 Phases)
 
 ### Phase 1 — Scope & Intake
-- Identify the change set: working tree, branch vs. its base, or a specific PR.
-- Run, in parallel where independent: `git status`, `git diff <base>...HEAD`, `git log <base>..HEAD --oneline`.
-- Read the full diff. Group by area (module / view / service / test / config / docs).
-- Read commit messages and any PR description for **stated intent**. Record the claimed goals — they anchor Phase 5's goal trace.
-- Find the plan or slice the change implements — in this conversation, linked from the PR or commits, or a path the user passed — and list its **acceptance criteria**: a plan's `Done When` items, a slice's Given/When/Then, an issue's checklist. None found → the requirement trace reads `n-a — no plan or acceptance criteria`, and says so.
+- Identify the change set (working tree, branch vs. base, or a PR); run `git status`, `git diff <base>...HEAD`, `git log <base>..HEAD --oneline` in parallel.
+- Read the full diff, grouped by area. Record the **stated intent** from commits and the PR description — it anchors Phase 5.
+- Find the plan or slice it implements (this conversation, linked from the PR or commits, or a path the user passed) and list its **acceptance criteria**. None → the requirement trace reads `n-a — no plan or acceptance criteria`.
 
 ### Phase 2 — Static Gates
-Run them per the `module-gate-battery` skill — its order, its one-batch rule, its result table. Never auto-update a visual baseline (§4 there).
-
-A failing gate is captured verbatim under Findings → Correctness/Tests, at minimum **High**.
+Per `module-gate-battery` — order, one batch, result table; never auto-update a visual baseline. A failing gate is quoted verbatim under Correctness/Tests, at least **High**.
 
 ### Phase 3 — Quality Pass (Maintainability + Performance + Craft)
 
-Walk the diff file by file, against `<this-skill>/references/quality-pass.md` — naming and reuse, abstraction level, YAGNI, dead code, comment hygiene, typing, user-facing text, doc drift, hot-path cost, leaks, N+1, bundle weight, and the UI craft and operability floors.
-
-Then, on top of that pass:
+Walk the diff file by file against `<this-skill>/references/quality-pass.md`.
 
 ### Phase 4 — Security Pass
 
-Load the `module-threat-model` skill and run its `references/review-sweep.md` over the diff. Each item is yes/no/n-a; any "yes" is a finding with severity, and a group with no findings is explicitly noted clean rather than omitted. Group headings carry their **OWASP Top 10:2025** anchor — cite the category only when you are certain of it, and describe the weakness without an identifier when you are not (Guidelines §15).
+Run `module-threat-model`'s `references/review-sweep.md` over the diff: yes/no/n-a per item, any "yes" a finding, clean groups noted clean. Cite an **OWASP Top 10:2025** category only when certain; otherwise describe the weakness (Guidelines §15).
 
-**If the plan carried `[SEC]` tags, start there.** Verify the trust boundaries the plan named actually got their controls, at the place the plan said. That is a cheaper and more reliable pass than re-deriving the threat model from the diff, and a boundary the plan named but the diff does not implement is a finding on its own.
+**Plan carried `[SEC]` tags? Start there:** verify each named boundary got its control where the plan said. A named boundary the diff doesn't implement is a finding.
 
-> **Findings are described here; the fix is written by the `security-architect` skill** (`remediate` mode), with the regression test that fails against the unpatched code. Reachability is part of the finding, not an afterthought: state the path from an attacker-controlled input to the sink, or state that you could not establish one. The severity bands for this pass are `module-findings` §3.
+> Each finding states reachability — the path from attacker-controlled input to the sink, or that none was established. The fix belongs to `security-architect` (`remediate`). Bands: `module-findings` §3.
 
 ### Phase 5 — Synthesis
 - Trace every diff hunk to a stated goal. Drive-bys → Maintainability finding.
@@ -103,41 +97,22 @@ Load the `module-threat-model` skill and run its `references/review-sweep.md` ov
 
 ### Severity, deductions, and bands
 
-All three are in `module-findings` §3–§4: the five severity levels with their deductions, the four verdict bands, and the **hard override** — any Critical forces 🔴 Block regardless of total, and the override is stated in the verdict line.
+In `module-findings` §3–§4, including the **hard override**: any Critical forces 🔴 Block, stated in the verdict line. Dimensions floor at 0 and sum to `Total / 100`; every deduction traces to a finding.
 
-A dimension floors at 0. Dimensions sum to `Total / 100`, and every deduction traces to a listed finding.
-
-**Requirement override:** any **missing** acceptance criterion caps the verdict at 🟠 **Needs Revisions** regardless of total — a clean diff that skips a requirement must not read as ship-ready. State the cap in the verdict line, as with the Critical override.
+**Requirement override:** any **missing** acceptance criterion caps the verdict at 🟠 **Needs Revisions**, stated in the verdict line.
 
 ---
 
 ## Quality Checklist (before claiming "Review complete")
 
-- [ ] Scope explicit (base/head, file count, stated goals).
-- [ ] Every gate in the profile run and recorded; none invented.
-- [ ] Every finding has a `path:line`, a severity, a category, and a concrete fix.
-- [ ] Security pass covered every Phase 4 section, supply chain and exceptional conditions included; clean sections noted explicitly.
-- [ ] Any `[SEC]` / `[A11Y]` commitments the plan made were verified as landed, not re-derived from scratch.
-- [ ] Every OWASP category or CWE cited is one you are certain of; uncertain ones described without an identifier.
-- [ ] Each finding names the skill that owns its fix (this one writes no code).
-- [ ] Change-propagation audit performed when shape / API / origin changed.
-- [ ] `module-findings` applied: every posted finding self-rated ≥ 80, located, and owned; Critical, High, and Medium correctness and security ones through the verify pass, its mode stated; false positives dropped; severe-but-unverified routed to "Worth a second look".
-- [ ] Design craft **and** accessibility operability assessed for UI-visible diffs (or the dimension re-weighted and said so).
-- [ ] Test findings sourced from Testing Architect patterns.
-- [ ] Coverage numbers and advisory counts copied from real output, never estimated.
-- [ ] Every acceptance criterion marked landed / partial / missing with a citation — or the trace stated `n-a` with no plan found.
-- [ ] Score breakdown sums to total; deductions trace to listed findings; verdict band matches; Critical override and requirement cap stated if applied.
-- [ ] Verdict and next action lead the document (Guidelines §17).
-- [ ] No code written; no git/CI/golden mutations performed.
-
----
-
-## When to Use This Skill
-
-- After Implementing Architect declares a change set ready, **before** the user stages or commits.
-- On any branch needing a unified quality + security read.
-- On a PR — fetch it with the platform CLI, then run the procedure against its diff range.
-- Direct invocation with no plan: still produce the full review; the goal trace notes "no stated goals — inferred from commit messages."
+- [ ] Scope explicit (base/head, file count, stated goals); every profile gate run and recorded.
+- [ ] Every finding: `path:line`, severity, category, concrete fix, owning skill.
+- [ ] Security pass covered every section (supply chain and exceptional conditions included), clean ones noted; `[SEC]` / `[A11Y]` commitments verified as landed; only certain OWASP/CWE IDs cited.
+- [ ] Propagation audited when shape / API / origin changed; UI diffs assessed for craft **and** operability (or re-weighted, said so).
+- [ ] `module-findings` applied: posted findings ≥ 80; Critical, High, and Medium correctness and security ones through the verify pass, its mode stated; false positives dropped; severe-but-unverified in "Worth a second look".
+- [ ] Every acceptance criterion landed / partial / missing with a citation, or `n-a` stated.
+- [ ] Numbers from real output; score sums; overrides stated; verdict and next action lead (Guidelines §17).
+- [ ] No code written; no git/CI/golden mutations. With no plan, the goal trace says goals were inferred from commit messages.
 
 ---
 
