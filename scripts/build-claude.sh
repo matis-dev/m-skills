@@ -5,9 +5,9 @@
 #
 # Since 2026-11 the directory accepts, from an organization that is not Verified, only
 # Markdown, text, JSON, YAML, and images: no hook of any type, no script or program, no
-# file starting with #!, no package-manager config, and no allowed-tools entry beyond
-# Read, Grep, Glob, and LS. So this edition ships no scripts and no hooks (see No hooks
-# below), and the steps that ran a plugin script, and the text that says a hook denies a
+# file starting with #!, no package-manager config, no allowed-tools entry beyond
+# Read, Grep, Glob, and LS, and at most 500 KiB of text in a new plugin. So this edition
+# ships no scripts and no hooks (see No hooks below), and the steps that ran a plugin script, and the text that says a hook denies a
 # call, are rewritten (see Edition rewrites below). The build refuses any file that
 # breaks those rules, so a new script in skills/ fails here, not in the directory.
 #
@@ -144,9 +144,15 @@ grep -nE '"hooks"[[:space:]]*:' "$OUT"/.claude-plugin/*.json \
 grep -rnE 'PreToolUse|denied by the runtime|enforced by the plugin|hook-enforced|hooks? (that )?den(y|ies)|guards? den(y|ies)|guards? enforces?|plugin'"'"'s [a-z-]+ guards?|at the runtime|with hooks rather than prose' \
   "$OUT/skills" "$OUT/commands" "$OUT/.claude-plugin" "$OUT/README.md" \
   | sed "s|^$OUT/|  |; s|\$| — says a hook enforces a guard, and this edition ships none|" >> "$PART/bad" || true
+# Text size: from an organization that is not Verified, the directory refuses a new
+# plugin whose files other than images (SVG counts as text) total over 500 KiB.
+TEXT_LIMIT=512000 TEXT_WARN=480000
+TEXT_BYTES="$(cd "$OUT" && find . -type f ! -iname '*.png' ! -iname '*.jpg' ! -iname '*.jpeg' ! -iname '*.gif' ! -iname '*.webp' ! -iname '*.ico' -print0 | xargs -0 cat | wc -c | tr -d ' ')"
+[ "$TEXT_BYTES" -gt "$TEXT_LIMIT" ] && echo "  text files total $TEXT_BYTES bytes, over the directory's 500 KiB ($TEXT_LIMIT bytes) — shorten skills on main" >> "$PART/bad"
 if [ -s "$PART/bad" ]; then
   { echo 'build-claude: the directory would refuse the built tree:'; cut -c1-220 "$PART/bad"; } >&2
   exit 1
 fi
+[ "$TEXT_BYTES" -gt "$TEXT_WARN" ] && echo "build-claude: warning: text files total $TEXT_BYTES bytes, $((TEXT_LIMIT - TEXT_BYTES)) under the directory's 500 KiB limit" >&2
 
-echo "Built $OUT (m-skills $VERSION)"
+echo "Built $OUT (m-skills $VERSION) — $TEXT_BYTES bytes of text"

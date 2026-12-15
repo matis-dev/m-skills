@@ -489,13 +489,15 @@ codex plugin add m-skills@m-skills-local           # installs the plugin
 
 The directory also accepts, from such an organization, only Markdown, text, JSON, YAML, and images: no script or program, no file starting with `#!`, no package-manager config, and no `allowed-tools` entry beyond Read, Grep, Glob, and LS. So this edition ships no scripts at all. The build leaves `hooks/`, `scripts/`, and `check-quality.sh` behind.
 
+It also refuses a new plugin from such an organization whose files other than images total more than 500 KiB (512,000 bytes; SVG counts). The build adds up the edition's text, refuses past the limit, and warns above 480,000 bytes so growth shows a release or two early. When it warns, shorten skills on `main`: every edition ships the same text.
+
 ```bash
 bash scripts/build-claude.sh   # writes dist/claude/m-skills/; refuses to finish if the directory would refuse a file
 ```
 
 **What changes on the way out.** Each step that ran a plugin script is rewritten as a step Claude does by hand: kickoff counts source files to tell greenfield from brownfield, and onboard sweeps the manifests, CI, and the env files git tracks, ignores, or once committed, then offers the deny rule and sandbox block. Each rewrite fails the build when its source text is gone, so an edit on `main` cannot slip a script call past it. Every line that says a hook or guard denies a call is rewritten to say this edition ships none, and the build refuses any such line left over. guidelines-meta's adhd paragraph is rewritten, because this edition has no SessionStart hook to read its flag file. `README.release.md` ships as the listing's `README.md`. Tests, the changelog, the templates, and every script stay on `main`.
 
-**Proof the build holds.** Section 10 of `tests/run-tests.sh` plants each defect the build refuses (a program, a script, a `#!` line, a package-manager config, a NUL byte, text that is not UTF-8, three shapes of `allowed-tools`) in a copied tree and checks the refusal. It plants a hooks folder, a manifest that declares hooks, and a line claiming a hook denies a call the same way. It also checks that no shipped skill or command names a script, and that the rewritten commands say this edition ships no scripts.
+**Proof the build holds.** Section 10 of `tests/run-tests.sh` plants each defect the build refuses (a program, a script, a `#!` line, a package-manager config, a NUL byte, text that is not UTF-8, three shapes of `allowed-tools`) in a copied tree and checks the refusal, and plants a file that pushes the text past 500 KiB. It plants a hooks folder, a manifest that declares hooks, and a line claiming a hook denies a call the same way. It also checks that no shipped skill or command names a script, and that the rewritten commands say this edition ships no scripts.
 
 **Publish a release.** One command releases both hosts: it builds, validates, stages, commits, and pushes the `release` branch for the Claude directory and the `antigravity` branch for the Antigravity Marketplace. It runs git writes, so it is yours to fire from a terminal once `main` is ready:
 

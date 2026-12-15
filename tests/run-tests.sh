@@ -2683,6 +2683,9 @@ assert_contains "release onboard offers the Read deny rule" "$(cat "$REL/command
 n="$(find "$REL" -type f | wc -l | tr -d ' ')"
 [ "$n" -le 512 ] && ok "release holds at most 512 files ($n)" || bad "release holds at most 512 files" "$n files"
 assert_empty "no release file over 256 KiB" "$(find "$REL" -type f ! -name '*.png' -size +256k)"
+# From an organization that is not Verified, at most 500 KiB of text (every file but images).
+tb="$(find "$REL" -type f ! -name '*.png' -print0 | xargs -0 cat | wc -c | tr -d ' ')"
+[ "$tb" -le 512000 ] && ok "release text totals at most 500 KiB ($tb bytes)" || bad "release text totals at most 500 KiB" "$tb bytes"
 
 # The build is the guard against a file the directory refuses, so each refusal is tested
 # on a planted copy: if a check were deleted from the build, its row here goes red. The
@@ -2715,6 +2718,7 @@ plant "text that is not UTF-8"   skills/planted/notes.md            'caf\xe9\n' 
 plant "a Bash allowed-tools"     skills/planted/SKILL.md            '---\nname: planted\nallowed-tools: Bash(ls:*)\n---\n' "allowed-tools"
 plant "an allowed-tools path"    skills/planted/SKILL.md            '---\nname: planted\nallowed-tools: Read(${CLAUDE_SKILL_DIR}/x)\n---\n' "allowed-tools"
 plant "an allowedTools list"     skills/planted/SKILL.md            '---\nname: planted\nallowedTools:\n  - Bash\n---\n' "allowed-tools"
+plant "text over 500 KiB"        skills/planted/notes.md            "$(head -c 520000 /dev/zero | tr '\0' 'x')\n" "over the directory's 500 KiB"
 pl="$TMP/plant"; plant_tree "$pl"; mkdir -p "$pl/skills/planted"
 printf -- '---\nname: planted\nallowed-tools: Read, Grep, Glob, LS\n---\n' > "$pl/skills/planted/SKILL.md"
 if out="$(bash "$pl/scripts/build-claude.sh" 2>&1)"; then ok "build keeps allowed-tools of Read, Grep, Glob, and LS"

@@ -105,3 +105,13 @@ By: code-review-architect (fix pick) · revisit if: never
 Why: no skill said that fetched text is not an instruction, and the AI-search and number-range edits were cheap. Picked from a list of four.
 Rejected: a fresh agent checking *Done When* after implementing (from briefproof; one extra agent run per plan); opt-in honeytokens (from coleam00/skills; a new hook and setup script, self-hosted only). Both were offered and not picked; no reason was recorded.
 By: Matis.dev · revisit if: *Done When* items are reported done and are not, or a secret reaches a session past the secret-file guard
+
+### 2026-12-14 — Keep the name m-skills and appeal the directory's name refusal
+Why: the directory refused the name as too close to AMD's `skills` plugin (published as `amd-skills`). The "m" stands for "module" and the author, and the name was "M.skills" until the naming rules forced a hyphen; "skills" is the generic word many listings share.
+Rejected: renaming to matis-dev-loop, matis-pipeline, or matis-architects, for the directory edition only or everywhere.
+By: Matis.dev · revisit if: the appeal is denied
+
+### 2026-12-15 — Fit the directory edition under 500 KiB by tightening skills on main
+Why: the directory refuses a new plugin with more than 500 KiB of text from an organization that is not Verified, and 5.11.0 held 528,137 bytes. Shorter skills also match the preference for smaller, denser skill files. The build refuses past the limit and warns above 480,000 bytes.
+Rejected: leaving marketing-architect and search-optimization-architect out of the directory edition; splitting the pack into two directory plugins.
+By: Matis.dev · revisit if: the organization is Verified, or the directory raises the limit
