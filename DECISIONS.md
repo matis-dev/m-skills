@@ -115,3 +115,8 @@ By: Matis.dev · revisit if: the appeal is denied
 Why: the directory refuses a new plugin with more than 500 KiB of text from an organization that is not Verified, and 5.11.0 held 528,137 bytes. Shorter skills also match the preference for smaller, denser skill files. The build refuses past the limit and warns above 480,000 bytes.
 Rejected: leaving marketing-architect and search-optimization-architect out of the directory edition; splitting the pack into two directory plugins.
 By: Matis.dev · revisit if: the organization is Verified, or the directory raises the limit
+
+### 2026-12-15 — Release gates read no terminal, and a logged-out agy fails one named row
+Why: a logged-out `agy` 1.5.31 read the terminal from inside the test gate, was stopped, and hung `release.sh --dry-run` with nothing on screen. Picked after the review of the probe fix: give every gate in `release.sh` `</dev/null`, not only the agy probe, and report agy's own error once in place of four count mismatches.
+Rejected: fixing only `tests/run-tests.sh` and leaving `release.sh`'s `run()` for later.
+By: code-review-architect (fix pick) · revisit if: a gate ever needs input from the person running the release

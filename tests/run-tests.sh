@@ -52,6 +52,10 @@ done
 # would silently make a skill dangerous rather than merely worse
 grep -qE '^3\. \*\*Hard pass ceiling' "$ROOT/skills/debugging-architect/SKILL.md" \
   && ok "debugging keeps the 3-hypothesis ceiling" || bad "debugging keeps the 3-hypothesis ceiling"
+# A logged-out agy asks for a login on the terminal: run from a TTY, it is stopped by
+# SIGTTIN, ignores timeout's TERM, and the suite (and release.sh's gate) waits forever.
+assert_empty "every agy session probe reads no terminal and can be killed" \
+  "$(grep -nE 'agy[ ]-p[ ]' "$ROOT/tests/run-tests.sh" | grep -v '^[0-9]*:[[:space:]]*#' | grep -vE 'timeout -k [0-9]+ [0-9]+ agy[ ]-p[ ].*</dev/null')"
 # anchor on the numbered constraint, not any prose mention — the version footer
 # also contains the phrase, which made an earlier version of this test pass on the wrong line
 grep -qE '^1\. \*\*Never bundle an upgrade with a refactor' "$ROOT/skills/maintenance-architect/SKILL.md" \
@@ -2295,19 +2299,29 @@ if command -v agy >/dev/null 2>&1 && [ -d "$AGOUT" ]; then
 
   if command -v python3 >/dev/null 2>&1; then
     AGRT="$TMP/agrt"; mkdir -p "$AGRT/.agents/plugins" && cp -R "$AGOUT" "$AGRT/.agents/plugins/"
-    reg="$(cd "$AGRT" && timeout 60 agy -p /skills --output-format json 2>/dev/null | python3 -c '
+    reg="$(cd "$AGRT" && timeout -k 5 60 agy -p /skills --output-format json </dev/null 2>/dev/null | python3 -c '
 import json, sys
 root = sys.argv[1]
-try: skills = json.load(sys.stdin)["command"]["data"]["skills"]
+try: out = json.load(sys.stdin)
+except Exception: sys.exit()
+if out.get("status") == "ERROR":
+    print("ERROR", out.get("error", "no error text")); sys.exit()
+try: skills = out["command"]["data"]["skills"]
 except Exception: sys.exit()
 for s in skills:
     if s.get("path", "").startswith(root):
         print(s["name"], s.get("model_invocable"))
 ' "$AGRT")"
-    assert_eq "agy registers every m-skills skill" "$(printf '%s\n' "$reg" | grep -c '^m-skills:')" "$AG_SKILLS"
-    assert_contains "agy: a route command registers, user-only"  "$reg" "m-skills:decompose False"
-    assert_contains "agy: a pipeline skill stays user-only"      "$reg" "m-skills:implementing-architect False"
-    assert_contains "agy: a knowledge skill stays model-invocable" "$reg" "m-skills:testing-architect True"
+    # agy 1.5.31 logged out answers {"status":"ERROR","error":"authentication failed or timed out"}:
+    # one row that names it, not four count mismatches that do not.
+    case "$reg" in
+      "ERROR "*) bad "agy answers /skills headlessly" "${reg#ERROR } (log agy in: run agy once in a terminal)" ;;
+      *)
+        assert_eq "agy registers every m-skills skill" "$(printf '%s\n' "$reg" | grep -c '^m-skills:')" "$AG_SKILLS"
+        assert_contains "agy: a route command registers, user-only"  "$reg" "m-skills:decompose False"
+        assert_contains "agy: a pipeline skill stays user-only"      "$reg" "m-skills:implementing-architect False"
+        assert_contains "agy: a knowledge skill stays model-invocable" "$reg" "m-skills:testing-architect True" ;;
+    esac
   else
     skip "agy skill registration" "python3 not available"
   fi
@@ -2890,6 +2904,15 @@ assert_contains "dry run names what it would commit on release" "$rel_out" "woul
 assert_contains "dry run names what it would commit on antigravity" "$rel_out" "would commit on antigravity: release: m-skills $pv (antigravity)"
 assert_contains "dry run says it wrote nothing" "$rel_out" "dry run, nothing written"
 assert_contains "dry run summarizes the release branch's diff" "$rel_out" "release: 0.0.1 -> $pv,"
+
+# A gate never reads the terminal: its output goes to a log, so a gate that waits for input
+# (a logged-out agy asking for a login) hangs the release with nothing on screen.
+rel_fixture gatein
+printf '#!/usr/bin/env bash\nif read -r line; then echo "gate read stdin: $line"; exit 1; fi\nexit 0\n' > "$RF/tests/run-tests.sh"
+rel_sync
+rel_out="$(cd "$RF" && PATH="$RELB/bin:$PATH" STUB_LOG="$RELB/stub.log" bash scripts/release.sh --dry-run 2>&1 <<< "typed answer")"
+[ $? -eq 0 ] && ok "a gate reads nothing from the terminal release.sh was started from" \
+  || bad "a gate reads nothing from the terminal release.sh was started from" "$(printf '%s' "$rel_out" | tail -3)"
 
 # The full run: both branches on the remote, each the build, subjects as the README promised.
 rel_fixture full; : > "$RELB/stub.log"

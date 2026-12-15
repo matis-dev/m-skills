@@ -75,7 +75,7 @@ die() {
 # run <label> <command…> — quiet on success; on failure the output's tail comes with the refusal
 run() {
   local label="$1"; shift
-  "$@" > "$LOG" 2>&1 || die "$label failed" "$(tail -n 20 "$LOG")"
+  "$@" </dev/null > "$LOG" 2>&1 || die "$label failed" "$(tail -n 20 "$LOG")"
   echo "  ok  $label"
 }
 
